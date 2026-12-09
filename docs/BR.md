@@ -568,6 +568,8 @@ The script outputs:
 
 ### 1.6.3 References
 
+[draft-ietf-acme-dns-persist-04](https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-04), Automated Certificate Management Environment (ACME) Challenge for Persistent DNS TXT Record Validation. S. Heurich, H. Birge-Lee, M. Slaughter. December 2026.
+
 ETSI EN 319 403, Electronic Signatures and Infrastructures (ESI); Trust Service Provider Conformity Assessment - Requirements for conformity assessment bodies assessing Trust Service Providers.
 
 ETSI EN 319 411-1, Electronic Signatures and Infrastructures (ESI); Policy and security requirements for Trust Service Providers issuing certificates; Part 1: General requirements.
@@ -1050,21 +1052,21 @@ CAs performing validations using this method MUST implement Multi-Perspective Is
 
 ##### 3.2.2.4.23 DNS TXT Record with Persistent Value - ACME
 
-Confirming the Applicant's control over the ADN by performing the procedure documented for a "dns-persist-01" challenge in draft 02 of "Automated Certificate Management Environment (ACME) Challenge for Persistent DNS TXT Record Validation," available at [https://datatracker.ietf.org/doc/draft-ietf-acme-dns-persist/](https://datatracker.ietf.org/doc/draft-ietf-acme-dns-persist/).
+Confirming the Applicant's control over the ADN by performing the procedure documented for a "dns-persist-01" challenge in draft 04 of "Automated Certificate Management Environment (ACME) Challenge for Persistent DNS TXT Record Validation" ([draft-ietf-acme-dns-persist-04](https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-04)). The following are additive requirements to draft-ietf-acme-dns-persist-04.
 
-A validation completed using this method MUST also satisfy the requirements of [Section 3.2.2.4.22](#322422-dns-txt-record-with-persistent-value).
+The domain being validated (`R`) MUST be the ADN selected in accordance with [Section 3.2.2.4](#3224-validation-of-domain-authorization-or-control), and the CA MUST query TXT records at `_validation-persist.[Authorization Domain Name]`.
 
-The CA MUST NOT rely on a validation completed using this method for a Wildcard Domain Name or for an applied-for FQDN that is not equal to the ADN, unless the Persistent DCV TXT Record contains a `policy` parameter with the value `wildcard` as specified in draft 02 of "Automated Certificate Management Environment (ACME) Challenge for Persistent DNS TXT Record Validation," Sections 5 and 6.
+The CA MUST NOT rely on a validation completed using this method for a Wildcard Domain Name or for an applied-for FQDN that is not equal to the ADN unless the Persistent DCV TXT Record relied upon contains a `policy` parameter with the value `wildcard` as specified in draft-ietf-acme-dns-persist-04, Sections 4.1, 4.2, 5, and 6.
 
-For this method, the `accounturi` parameter in the Persistent DCV TXT Record MUST identify the ACME account requesting validation as specified in draft 02 of "Automated Certificate Management Environment (ACME) Challenge for Persistent DNS TXT Record Validation," Section 4.1.
-
-For this method, the CA MUST match parameter keys in the Persistent DCV TXT Record using ASCII case-insensitive comparison.
-
-The CA MUST disclose in Section 4.2 of its Certificate Policy and/or Certification Practice Statement the `accountHashPrefix` it advertises, each hash algorithm it accepts in addition to `sha-256`, and the stability guarantees for its `accountHashPrefix` and account URLs, as documented in accordance with draft 02 of "Automated Certificate Management Environment (ACME) Challenge for Persistent DNS TXT Record Validation," Sections 4.1 and 4.5.
+The CA MUST disclose in Section 4.2 of its Certificate Policy and/or Certification Practice Statement every Issuer Domain Name it accepts for this method (including any challenge-specific or migration-period names), each hash algorithm it accepts in addition to `sha-256`, its stability guarantees for account URLs, and its policy on retaining and accepting prior account keys (including whether prior keys are accepted and any count or duration limits), as described in draft-ietf-acme-dns-persist-04, Sections 2, 3.2, 4.1, 4.2, and 4.5.
 
 For the purposes of [Section 4.2.1](#421-performing-identification-and-authentication-functions), CAs MUST consider 10 days as the maximum validation data reuse period for validations completed using this method.
 
-CAs performing validations using this method MUST implement Multi-Perspective Issuance Corroboration as specified in [Section 3.2.2.9](#3229-multi-perspective-issuance-corroboration). To count as corroborating, a Network Perspective MUST observe a Persistent DCV TXT Record that satisfies the requirements of this method for the requesting ACME account and contains the same `accounturi` parameter as the record relied upon by the Primary Network Perspective. If the CA relies on a `policy` parameter with the value `wildcard`, the record observed by the corroborating Network Perspective MUST also contain that parameter value.
+CAs performing validations using this method MUST implement Multi-Perspective Issuance Corroboration as specified in [Section 3.2.2.9](#3229-multi-perspective-issuance-corroboration), and MUST complete domain-control corroboration and determine the resulting authorization's `expires` timestamp before marking the ACME authorization `valid` (including for Just-in-Time validation). To count as corroborating for a validation attempt, a Network Perspective MUST observe an independently qualifying Persistent DCV TXT Record at the same Validation Domain Name for the requesting ACME account and validation scope that:
+
+1. contains the exact same `accountdigest` parameter value as the qualifying record relied upon by the Primary Network Perspective;
+2. when the CA relies on a `policy` parameter with the value `wildcard`, also contains that parameter value; and
+3. either omits `persistUntil` or contains a `persistUntil` timestamp that is not earlier than the resulting authorization's `expires` timestamp and not earlier than the time of any certificate issuance relying on that validation.
 
 #### 3.2.2.5 Authentication for an IP Address
 
