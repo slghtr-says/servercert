@@ -200,7 +200,9 @@ The following Certificate Policy identifiers are reserved for use by CAs to asse
 | 2027-03-15 | [6.3.2](#632-certificate-operational-periods-and-key-pair-usage-periods) | Maximum validity period of Subscriber Certificates is 100 days. |
 | 2027-03-15 | [4.2.2.1.2](#42212-caa-parameters) | CAs MUST process the `accounturi` and `validationmethods` parameters as specified in [RFC 8657](https://datatracker.ietf.org/doc/html/rfc8657). |
 | 2027-03-15 | [4.2.2.1.2](#42212-caa-parameters) | If the CA does not identify the Subscriber account via an ACME Account URL as described in [RFC 8555](https://datatracker.ietf.org/doc/html/rfc8555), the CA MUST define the supported format of the `accounturi` in Section 4.2 of their CP and/or CPS, and SHOULD comply with the `acct` URI scheme defined in [RFC 7565](https://datatracker.ietf.org/doc/html/rfc7565) |
-| 2027-09-15 | [3.2.2.4.22](#322422-dns-txt-record-with-persistent-value) | CAs MUST match Persistent DCV TXT Record parameter keys using ASCII case-insensitive comparison. |
+| 2027-09-15 | [3.2.2.4.22](#322422-dns-txt-record-with-persistent-value) and [3.2.2.5.8](#32258-dns-txt-record-with-persistent-value-in-the-reverse-namespace) | For Methods 3.2.2.4.22 and 3.2.2.5.8, CAs MUST match Persistent DCV TXT Record parameter keys using ASCII case-insensitive comparison. |
+| 2027-09-15 | [3.2.2.4.22](#322422-dns-txt-record-with-persistent-value) and [3.2.2.5.8](#32258-dns-txt-record-with-persistent-value-in-the-reverse-namespace) | CAs MUST NOT reuse a validation completed using Methods 3.2.2.4.22 and 3.2.2.5.8 after the earliest time specified in a `persistUntil` parameter value observed during validation by the Primary Network Perspective or by any Network Perspective counted as corroborating. |
+| 2027-09-15 | [3.2.2.5.8](#32258-dns-txt-record-with-persistent-value-in-the-reverse-namespace) | Maximum validation data reuse period for Method 3.2.2.5.8 is 10 days. |
 | 2028-03-15 | [3.2.2.4](#3224-validation-of-domain-authorization-or-control) and [3.2.2.5](#3225-authentication-for-an-ip-address) | CAs MUST NOT rely on Methods 3.2.2.4.4, 3.2.2.4.13, and 3.2.2.4.14 to issue Subscriber Certificates. |
 | 2029-03-15 | [4.2.1](#421-performing-identification-and-authentication-functions) | Domain Name and IP Address validation maximum data reuse period is 10 days. |
 | 2029-03-15 | [6.3.2](#632-certificate-operational-periods-and-key-pair-usage-periods) | Maximum validity period of Subscriber Certificates is 47 days. |
@@ -416,7 +418,7 @@ The Definitions found in the CA/Browser Forum's Network and Certificate System S
 
 **Pending Prohibition**: The use of a behavior described with this label is highly discouraged, as it is planned to be deprecated and will likely be designated as MUST NOT in the future.
 
-**Persistent DCV TXT Record**: A DNS TXT record identifying an Applicant in accordance with [Section 3.2.2.4.22](#322422-dns-txt-record-with-persistent-value) or [Section 3.2.2.4.23](#322423-dns-txt-record-with-persistent-value---acme).
+**Persistent DCV TXT Record**: A DNS TXT record identifying an Applicant in accordance with [Section 3.2.2.4.22](#322422-dns-txt-record-with-persistent-value), [Section 3.2.2.4.23](#322423-dns-txt-record-with-persistent-value---acme), [Section 3.2.2.5.8](#32258-dns-txt-record-with-persistent-value-in-the-reverse-namespace), or [Section 3.2.2.5.9](#32259-dns-txt-record-with-persistent-value-in-the-reverse-namespace---acme).
 
 **Precertificate**: A Precertificate is a signed data structure that can be submitted to a Certificate Transparency log, as defined by [RFC 6962](https://datatracker.ietf.org/doc/html/rfc6962) and containing the critical poison extension (OID: 1.3.6.1.4.1.11129.2.4.3).
 
@@ -567,8 +569,6 @@ The script outputs:
 | VoIP | Voice Over Internet Protocol |
 
 ### 1.6.3 References
-
-[draft-ietf-acme-dns-persist-04](https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-04), Automated Certificate Management Environment (ACME) Challenge for Persistent DNS TXT Record Validation. S. Heurich, H. Birge-Lee, M. Slaughter. December 2026.
 
 ETSI EN 319 403, Electronic Signatures and Infrastructures (ESI); Trust Service Provider Conformity Assessment - Requirements for conformity assessment bodies assessing Trust Service Providers.
 
@@ -1036,7 +1036,7 @@ If the `persistUntil` parameter is present, the CA MUST evaluate its value. If t
 For example, the Persistent DCV TXT Record might look like:
 `_validation-persist.example.com IN TXT "authority.example; accounturi=https://authority.example/acct/123; persistUntil=1782424856"`
 
-For the purposes of [Section 4.2.1](#421-performing-identification-and-authentication-functions), CAs MUST consider 10 days as the maximum validation data reuse period for validations completed using this method.
+For the purposes of [Section 4.2.1](#421-performing-identification-and-authentication-functions), CAs MUST consider 10 days as the maximum validation data reuse period for validations completed using this method. *Effective 2027-09-15*, the CA MUST NOT reuse a validation completed using this method after the earliest time specified in a `persistUntil` parameter value observed during validation by the Primary Network Perspective or by any Network Perspective counted as corroborating.
 
 The following table shows how the `persistUntil` parameter affects whether a DNS record can be used for validation at different points in time:
 
@@ -1047,26 +1047,23 @@ Table: Examples of how the `persistUntil` parameter affects validation
 | 2025-06-15T12:00:00Z | 2026-01-01T00:00:00Z (1767225600) | Yes | Validation time is before persistUntil timestamp, so record is usable |
 | 2025-06-15T12:00:00Z | 2025-01-01T00:00:00Z (1735689600) | No | Validation time is after persistUntil timestamp, so record is not usable |
 | 2025-06-15T12:00:00Z | (not present) | Yes | No persistUntil parameter present, so no time restriction applies |
+| 2027-10-01T00:00:00Z | 2027-10-05T00:00:00Z (1822694400) | Yes | Record is usable at the time of validation. The validation may be reused until 2027-10-05T00:00:00Z, the earlier of the persistUntil value observed during validation and the 10-day maximum reuse period. A later change to the record does not change this. |
 
 CAs performing validations using this method MUST implement Multi-Perspective Issuance Corroboration as specified in [Section 3.2.2.9](#3229-multi-perspective-issuance-corroboration). To count as corroborating, a Network Perspective MUST observe a Persistent DCV TXT Record that demonstrates the Applicant's control over the domain and contains the same `accounturi` parameter as the Primary Network Perspective.
 
 ##### 3.2.2.4.23 DNS TXT Record with Persistent Value - ACME
 
-Confirming the Applicant's control over the ADN by performing the procedure documented for a "dns-persist-01" challenge in draft 04 of "Automated Certificate Management Environment (ACME) Challenge for Persistent DNS TXT Record Validation" ([draft-ietf-acme-dns-persist-04](https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-04)). The following are additive requirements to draft-ietf-acme-dns-persist-04.
+Confirming the Applicant's control over the ADN by performing the procedure documented for a "dns-persist-01" challenge in draft 04 of "Automated Certificate Management Environment (ACME) Challenge for Persistent DNS TXT Record Validation," available at [https://datatracker.ietf.org/doc/draft-ietf-acme-dns-persist/](https://datatracker.ietf.org/doc/draft-ietf-acme-dns-persist/).
 
-The domain being validated (`R`) MUST be the ADN selected in accordance with [Section 3.2.2.4](#3224-validation-of-domain-authorization-or-control), and the CA MUST query TXT records at `_validation-persist.[Authorization Domain Name]`.
+A validation completed using this method MUST use the ADN as the Validation Domain Name defined in draft-ietf-acme-dns-persist-04, Section 2, and the CA MUST query the Persistent DCV TXT Record at `_validation-persist.[ADN]`.
 
-The CA MUST NOT rely on a validation completed using this method for a Wildcard Domain Name or for an applied-for FQDN that is not equal to the ADN unless the Persistent DCV TXT Record relied upon contains a `policy` parameter with the value `wildcard` as specified in draft-ietf-acme-dns-persist-04, Sections 4.1, 4.2, 5, and 6.
+The CA MUST NOT rely on a validation completed using this method for a Wildcard Domain Name or for an applied-for FQDN that is not equal to the ADN, unless the Persistent DCV TXT Record relied upon contains a `policy` parameter with the value `wildcard` as specified in draft-ietf-acme-dns-persist-04, Sections 5 and 6.
 
-The CA MUST disclose in Section 4.2 of its Certificate Policy and/or Certification Practice Statement every Issuer Domain Name it accepts for this method (including any challenge-specific or migration-period names), each hash algorithm it accepts in addition to `sha-256`, its stability guarantees for account URLs, and its policy on retaining and accepting prior account keys (including whether prior keys are accepted and any count or duration limits), as described in draft-ietf-acme-dns-persist-04, Sections 2, 3.2, 4.1, 4.2, and 4.5.
+The CA MUST disclose in Section 4.2 of its Certificate Policy and/or Certification Practice Statement every Issuer Domain Name it accepts for this method, each hash algorithm it accepts in addition to `sha-256`, the stability guarantees for its account URLs, and whether it accepts `accountdigest` values computed with an account's prior keys and, if so, any count or duration limits, as documented in accordance with draft-ietf-acme-dns-persist-04, Sections 4.1, 4.2, and 4.5.
 
-For the purposes of [Section 4.2.1](#421-performing-identification-and-authentication-functions), CAs MUST consider 10 days as the maximum validation data reuse period for validations completed using this method.
+For the purposes of [Section 4.2.1](#421-performing-identification-and-authentication-functions), CAs MUST consider 10 days as the maximum validation data reuse period for validations completed using this method. The CA MUST NOT reuse a validation completed using this method after the earliest time specified in a `persistUntil` parameter value observed during validation by the Primary Network Perspective or by any Network Perspective counted as corroborating.
 
-CAs performing validations using this method MUST implement Multi-Perspective Issuance Corroboration as specified in [Section 3.2.2.9](#3229-multi-perspective-issuance-corroboration), and MUST complete domain-control corroboration and determine the resulting authorization's `expires` timestamp before marking the ACME authorization `valid` (including for Just-in-Time validation). To count as corroborating for a validation attempt, a Network Perspective MUST observe an independently qualifying Persistent DCV TXT Record at the same Validation Domain Name for the requesting ACME account and validation scope that:
-
-1. contains the exact same `accountdigest` parameter value as the qualifying record relied upon by the Primary Network Perspective;
-2. when the CA relies on a `policy` parameter with the value `wildcard`, also contains that parameter value; and
-3. either omits `persistUntil` or contains a `persistUntil` timestamp that is not earlier than the resulting authorization's `expires` timestamp and not earlier than the time of any certificate issuance relying on that validation.
+CAs performing validations using this method MUST implement Multi-Perspective Issuance Corroboration as specified in [Section 3.2.2.9](#3229-multi-perspective-issuance-corroboration). To count as corroborating, a Network Perspective MUST observe a Persistent DCV TXT Record that satisfies the requirements of this method and contains the same `accountdigest` parameter value as the record relied upon by the Primary Network Perspective. If the CA relies on a `policy` parameter with the value `wildcard`, the record observed by the corroborating Network Perspective MUST also contain a `policy` parameter whose value matches `wildcard` using case-insensitive comparison.
 
 #### 3.2.2.5 Authentication for an IP Address
 
@@ -1152,6 +1149,22 @@ CAs performing validations using this method MUST implement Multi-Perspective Is
 ##### 3.2.2.5.8 DNS TXT Record with Persistent Value in the Reverse Namespace
 
 Confirming the Applicant’s control over the IP Address by converting the IP address to a Reverse Zone Domain Name and then verifying the presence of a Persistent DCV TXT Record identifying the Applicant as defined in [Section 3.2.2.4.22](#322422-dns-txt-record-with-persistent-value). The record MUST be placed at the "`_ip-validation-persist`" label prepended to the Reverse Zone Domain Name of the IP address being validated (i.e., "`_ip-validation-persist.[Reverse Zone Domain Name]`").
+
+*Effective 2027-09-15*, for the purposes of [Section 4.2.1](#421-performing-identification-and-authentication-functions), CAs MUST consider 10 days as the maximum validation data reuse period for validations completed using this method and MUST NOT reuse such a validation after the earliest time specified in a `persistUntil` parameter value observed during validation by the Primary Network Perspective or by any Network Perspective counted as corroborating.
+
+CAs performing validations using this method MUST implement Multi-Perspective Issuance Corroboration as specified in [Section 3.2.2.9](#3229-multi-perspective-issuance-corroboration). To count as corroborating, a Network Perspective MUST observe a Persistent DCV TXT Record that demonstrates the Applicant's control over the IP Address and contains the same `accounturi` parameter as the Primary Network Perspective.
+
+##### 3.2.2.5.9 DNS TXT Record with Persistent Value in the Reverse Namespace - ACME
+
+Confirming the Applicant's control over the IP Address by performing the procedure documented for a "dns-persist-01" challenge for an "ip" identifier in Section 7 of draft 04 of "Automated Certificate Management Environment (ACME) Challenge for Persistent DNS TXT Record Validation," available at [https://datatracker.ietf.org/doc/draft-ietf-acme-dns-persist/](https://datatracker.ietf.org/doc/draft-ietf-acme-dns-persist/).
+
+The CA MUST query the Persistent DCV TXT Record at `_ip-validation-persist.[Reverse Zone Domain Name]` of the IP Address being validated.
+
+The CA MUST meet the disclosure requirements of [Section 3.2.2.4.23](#322423-dns-txt-record-with-persistent-value---acme) for this method.
+
+For the purposes of [Section 4.2.1](#421-performing-identification-and-authentication-functions), CAs MUST consider 10 days as the maximum validation data reuse period for validations completed using this method. The CA MUST NOT reuse a validation completed using this method after the earliest time specified in a `persistUntil` parameter value observed during validation by the Primary Network Perspective or by any Network Perspective counted as corroborating.
+
+CAs performing validations using this method MUST implement Multi-Perspective Issuance Corroboration as specified in [Section 3.2.2.9](#3229-multi-perspective-issuance-corroboration). To count as corroborating, a Network Perspective MUST observe a Persistent DCV TXT Record that satisfies the requirements of this method and contains the same `accountdigest` parameter value as the record relied upon by the Primary Network Perspective.
 
 #### 3.2.2.6 Wildcard Domain Validation
 
