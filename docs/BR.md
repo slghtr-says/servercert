@@ -1063,16 +1063,6 @@ The CA MUST disclose in Section 4.2 of its Certificate Policy and/or Certificati
 
 For the purposes of [Section 4.2.1](#421-performing-identification-and-authentication-functions), CAs MUST consider 8 hours as the maximum validation data reuse period for validations completed using this method, and MUST NOT reuse such a validation after the time at which draft-ietf-acme-dns-persist-04, Section 4.1, prohibits relying on it, if that time is earlier.
 
-Table: Examples of the reuse limit for a validation initiated and completed at 2027-10-01T00:00:00Z
-
-| **persistUntil in the record relied upon** | **persistUntil seen by a remote Network Perspective** | **Reuse ends** | **Explanation** |
-|---|---|---|---|
-| (not present) | 2027-10-01T00:30:00Z | 2027-10-01T08:00:00Z | The remote record was valid at its check, so that perspective counts. Its persistUntil does not shorten reuse. |
-| 2027-10-01T02:00:00Z | (any value still valid at its check) | 2027-10-01T02:00:00Z | The persistUntil limit in draft-ietf-acme-dns-persist-04, Section 4.1, ends before 8 hours. |
-| 2027-10-05T00:00:00Z | (any value still valid at its check) | 2027-10-01T08:00:00Z | The 8-hour maximum ends first. |
-| 2027-10-05T00:00:00Z | 2027-09-30T00:00:00Z | 2027-10-01T08:00:00Z if quorum is still met | The remote record had expired at its check, so that perspective does not corroborate. [Section 3.2.2.9](#3229-multi-perspective-issuance-corroboration) decides whether the remaining perspectives meet quorum. |
-| 2027-10-05T00:00:00Z, changed to 2027-10-01T01:00:00Z after validation | n/a | 2027-10-01T08:00:00Z | A change to the record after validation does not shorten reuse (draft-ietf-acme-dns-persist-04, Section 9.10). |
-
 CAs performing validations using this method MUST implement Multi-Perspective Issuance Corroboration as specified in [Section 3.2.2.9](#3229-multi-perspective-issuance-corroboration). To count as corroborating, a Network Perspective MUST observe a Persistent DCV TXT Record that satisfies the requirements of this method and contains the same `accountdigest` parameter value as the record relied upon by the Primary Network Perspective. If the CA relies on a `policy` parameter with the value `wildcard`, the record observed by the corroborating Network Perspective MUST also contain a `policy` parameter whose value matches `wildcard` using case-insensitive comparison.
 
 #### 3.2.2.5 Authentication for an IP Address
@@ -1172,7 +1162,7 @@ The CA MUST query the Persistent DCV TXT Record at `_ip-validation-persist.[Reve
 
 The disclosures required by [Section 3.2.2.4.23](#322423-dns-txt-record-with-persistent-value---acme) for Issuer Domain Names, hash algorithms, account URL stability, and the prior account key policy MUST also cover this method.
 
-For the purposes of [Section 4.2.1](#421-performing-identification-and-authentication-functions), CAs MUST consider 8 hours as the maximum validation data reuse period for validations completed using this method, and MUST NOT reuse such a validation after the time at which draft-ietf-acme-dns-persist-04, Section 4.1 as applied by Section 7.2, prohibits relying on it, if that time is earlier. The table "Examples of the reuse limit for a validation initiated and completed at 2027-10-01T00:00:00Z" in [Section 3.2.2.4.23](#322423-dns-txt-record-with-persistent-value---acme) applies to this method, with the record located as specified in this section.
+For the purposes of [Section 4.2.1](#421-performing-identification-and-authentication-functions), CAs MUST consider 8 hours as the maximum validation data reuse period for validations completed using this method, and MUST NOT reuse such a validation after the time at which draft-ietf-acme-dns-persist-04, Section 4.1 as applied by Section 7.2, prohibits relying on it, if that time is earlier.
 
 CAs performing validations using this method MUST implement Multi-Perspective Issuance Corroboration as specified in [Section 3.2.2.9](#3229-multi-perspective-issuance-corroboration). To count as corroborating, a Network Perspective MUST observe a Persistent DCV TXT Record that satisfies the requirements of this method and contains the same `accountdigest` parameter value as the record relied upon by the Primary Network Perspective.
 
