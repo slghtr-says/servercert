@@ -570,6 +570,8 @@ The script outputs:
 
 ### 1.6.3 References
 
+[draft-ietf-acme-dns-persist-04](https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-persist-04), Automated Certificate Management Environment (ACME) Challenge for Persistent DNS TXT Record Validation. S. Heurich, H. Birge-Lee, M. Slaughter. December 2026.
+
 ETSI EN 319 403, Electronic Signatures and Infrastructures (ESI); Trust Service Provider Conformity Assessment - Requirements for conformity assessment bodies assessing Trust Service Providers.
 
 ETSI EN 319 411-1, Electronic Signatures and Infrastructures (ESI); Policy and security requirements for Trust Service Providers issuing certificates; Part 1: General requirements.
@@ -1053,13 +1055,13 @@ CAs performing validations using this method MUST implement Multi-Perspective Is
 
 ##### 3.2.2.4.23 DNS TXT Record with Persistent Value - ACME
 
-Confirming the Applicant's control over the ADN by performing the procedure documented for a "dns-persist-01" challenge in draft 04 of "Automated Certificate Management Environment (ACME) Challenge for Persistent DNS TXT Record Validation," available at [https://datatracker.ietf.org/doc/draft-ietf-acme-dns-persist/](https://datatracker.ietf.org/doc/draft-ietf-acme-dns-persist/).
+Confirming the Applicant's control over the ADN by performing the procedure documented for a "dns-persist-01" challenge in draft-ietf-acme-dns-persist-04.
 
 A validation completed using this method MUST use the ADN as the Validation Domain Name defined in draft-ietf-acme-dns-persist-04, Section 2, and the CA MUST query the Persistent DCV TXT Record at `_validation-persist.[ADN]`.
 
-The CA MUST NOT rely on a validation completed using this method for a Wildcard Domain Name or for an applied-for FQDN that is not equal to the ADN, unless the Persistent DCV TXT Record relied upon contains a `policy` parameter with the value `wildcard` as specified in draft-ietf-acme-dns-persist-04, Sections 5 and 6.
+The CA MUST NOT rely on a validation completed using this method for a Wildcard Domain Name or for an applied-for FQDN that is not equal to the ADN, unless the Persistent DCV TXT Record relied upon contains a `policy` parameter with the value `wildcard` as specified in draft-ietf-acme-dns-persist-04, Sections 4.1, 4.2, 5, and 6.
 
-The CA MUST disclose in Section 4.2 of its Certificate Policy and/or Certification Practice Statement every Issuer Domain Name it accepts for this method, each hash algorithm it accepts in addition to `sha-256`, the stability guarantees for its account URLs, and whether it accepts `accountdigest` values computed with an account's prior keys and, if so, any count or duration limits, as documented in accordance with draft-ietf-acme-dns-persist-04, Sections 4.1, 4.2, and 4.5.
+The CA MUST disclose in Section 4.2 of its Certificate Policy and/or Certification Practice Statement every Issuer Domain Name it accepts for this method (including any challenge-specific or migration-period names), each hash algorithm it accepts in addition to `sha-256`, its stability guarantees for account URLs, and its policy on retaining and accepting prior account keys (including whether prior keys are accepted and any count or duration limits), as described in draft-ietf-acme-dns-persist-04, Sections 2, 3.2, 4.1, 4.2, and 4.5.
 
 For the purposes of [Section 4.2.1](#421-performing-identification-and-authentication-functions), CAs MUST consider 10 days as the maximum validation data reuse period for validations completed using this method. The CA MUST NOT reuse a validation completed using this method after the earliest time specified in a `persistUntil` parameter value observed during validation by the Primary Network Perspective or by any Network Perspective counted as corroborating.
 
@@ -1156,7 +1158,7 @@ CAs performing validations using this method MUST implement Multi-Perspective Is
 
 ##### 3.2.2.5.9 DNS TXT Record with Persistent Value in the Reverse Namespace - ACME
 
-Confirming the Applicant's control over the IP Address by performing the procedure documented for a "dns-persist-01" challenge for an "ip" identifier in Section 7 of draft 04 of "Automated Certificate Management Environment (ACME) Challenge for Persistent DNS TXT Record Validation," available at [https://datatracker.ietf.org/doc/draft-ietf-acme-dns-persist/](https://datatracker.ietf.org/doc/draft-ietf-acme-dns-persist/).
+Confirming the Applicant's control over the IP Address by performing the procedure documented for a "dns-persist-01" challenge for an "ip" identifier in draft-ietf-acme-dns-persist-04, Section 7.
 
 The CA MUST query the Persistent DCV TXT Record at `_ip-validation-persist.[Reverse Zone Domain Name]` of the IP Address being validated.
 
