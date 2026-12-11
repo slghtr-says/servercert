@@ -201,7 +201,7 @@ The following Certificate Policy identifiers are reserved for use by CAs to asse
 | 2027-03-15 | [4.2.2.1.2](#42212-caa-parameters) | CAs MUST process the `accounturi` and `validationmethods` parameters as specified in [RFC 8657](https://datatracker.ietf.org/doc/html/rfc8657). |
 | 2027-03-15 | [4.2.2.1.2](#42212-caa-parameters) | If the CA does not identify the Subscriber account via an ACME Account URL as described in [RFC 8555](https://datatracker.ietf.org/doc/html/rfc8555), the CA MUST define the supported format of the `accounturi` in Section 4.2 of their CP and/or CPS, and SHOULD comply with the `acct` URI scheme defined in [RFC 7565](https://datatracker.ietf.org/doc/html/rfc7565) |
 | 2027-09-15 | [3.2.2.4.22](#322422-dns-txt-record-with-persistent-value) and [3.2.2.5.8](#32258-dns-txt-record-with-persistent-value-in-the-reverse-namespace) | For Methods 3.2.2.4.22 and 3.2.2.5.8, CAs MUST match Persistent DCV TXT Record parameter keys using ASCII case-insensitive comparison. |
-| 2027-09-15 | [4.2.1](#421-performing-identification-and-authentication-functions) | For Methods 3.2.2.4.22 and 3.2.2.5.8, the maximum validation data reuse period is 10 days, or until the `persistUntil` time in the record relied upon by the Primary Network Perspective, if earlier. |
+| 2027-09-15 | [4.2.1](#421-performing-identification-and-authentication-functions) | For Methods 3.2.2.4.22 and 3.2.2.5.8, the maximum validation data reuse period is 8 hours, or until the `persistUntil` time in the record relied upon by the Primary Network Perspective, if earlier. |
 | 2028-03-15 | [3.2.2.4](#3224-validation-of-domain-authorization-or-control) and [3.2.2.5](#3225-authentication-for-an-ip-address) | CAs MUST NOT rely on Methods 3.2.2.4.4, 3.2.2.4.13, and 3.2.2.4.14 to issue Subscriber Certificates. |
 | 2029-03-15 | [4.2.1](#421-performing-identification-and-authentication-functions) | Domain Name and IP Address validation maximum data reuse period is 10 days. |
 | 2029-03-15 | [6.3.2](#632-certificate-operational-periods-and-key-pair-usage-periods) | Maximum validity period of Subscriber Certificates is 47 days. |
@@ -1365,9 +1365,9 @@ Table: Method-specific Domain Name and IP Address validation data reuse periods
 | **Validation method** | **Certificate issued on or after** | **Maximum data reuse period** |
 | --         | --         | --       |
 | [3.2.2.4.22](#322422-dns-txt-record-with-persistent-value) | | 10 days |
-| [3.2.2.4.22](#322422-dns-txt-record-with-persistent-value) | 2027-09-15 | 10 days, or until the `persistUntil` time in the record relied upon by the Primary Network Perspective, if earlier |
+| [3.2.2.4.22](#322422-dns-txt-record-with-persistent-value) | 2027-09-15 | 8 hours, or until the `persistUntil` time in the record relied upon by the Primary Network Perspective, if earlier |
 | [3.2.2.4.23](#322423-dns-txt-record-with-persistent-value---acme) | | 8 hours, or until the `persistUntil` time in the record relied upon by the Primary Network Perspective (draft-ietf-acme-dns-persist-04, Section 4.1), if earlier |
-| [3.2.2.5.8](#32258-dns-txt-record-with-persistent-value-in-the-reverse-namespace) | 2027-09-15 | 10 days, or until the `persistUntil` time in the record relied upon by the Primary Network Perspective, if earlier |
+| [3.2.2.5.8](#32258-dns-txt-record-with-persistent-value-in-the-reverse-namespace) | 2027-09-15 | 8 hours, or until the `persistUntil` time in the record relied upon by the Primary Network Perspective, if earlier |
 | [3.2.2.5.9](#32259-dns-txt-record-with-persistent-value-in-the-reverse-namespace---acme) | | 8 hours, or until the `persistUntil` time in the record relied upon by the Primary Network Perspective (draft-ietf-acme-dns-persist-04, Section 4.1 as applied by Section 7.2), if earlier |
 
 In no case may a prior validation be reused if any data or document used in the prior validation was obtained more than the maximum time permitted for reuse of the data or document prior to issuing the Certificate.
