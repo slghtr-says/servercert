@@ -1358,7 +1358,7 @@ Table: Domain Name and IP Address validation data reuse periods
 | 2027-03-15 | 2029-03-15 | 100 days |
 | 2029-03-15 |            | 10 days  |
 
-For validations completed using the following methods, the maximum data reuse period is the shorter of the period in the table above and the period in the following table:
+For validations completed using the following methods, the maximum data reuse period is the shorter of the period in the "Domain Name and IP Address validation data reuse periods" table and the period in the following table:
 
 Table: Method-specific Domain Name and IP Address validation data reuse periods
 
@@ -1367,6 +1367,7 @@ Table: Method-specific Domain Name and IP Address validation data reuse periods
 | [3.2.2.4.22](#322422-dns-txt-record-with-persistent-value) | | 2027-09-15 | 10 days |
 | [3.2.2.4.22](#322422-dns-txt-record-with-persistent-value) | 2027-09-15 | | 8 hours, or until the `persistUntil` time (if present) in the record relied upon by the Primary Network Perspective, if earlier |
 | [3.2.2.4.23](#322423-dns-txt-record-with-persistent-value---acme) | | | 8 hours, or until the `persistUntil` time (if present) in the record relied upon by the Primary Network Perspective (draft-ietf-acme-dns-persist-04, Section 4.1), if earlier |
+| [3.2.2.5.8](#32258-dns-txt-record-with-persistent-value-in-the-reverse-namespace) | | 2027-09-15 | The period in the "Domain Name and IP Address validation data reuse periods" table |
 | [3.2.2.5.8](#32258-dns-txt-record-with-persistent-value-in-the-reverse-namespace) | 2027-09-15 | | 8 hours, or until the `persistUntil` time (if present) in the record relied upon by the Primary Network Perspective, if earlier |
 | [3.2.2.5.9](#32259-dns-txt-record-with-persistent-value-in-the-reverse-namespace---acme) | | | 8 hours, or until the `persistUntil` time (if present) in the record relied upon by the Primary Network Perspective (draft-ietf-acme-dns-persist-04, Section 4.1 as applied by Section 7.2), if earlier |
 
