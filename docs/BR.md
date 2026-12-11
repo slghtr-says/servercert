@@ -201,7 +201,7 @@ The following Certificate Policy identifiers are reserved for use by CAs to asse
 | 2027-03-15 | [4.2.2.1.2](#42212-caa-parameters) | CAs MUST process the `accounturi` and `validationmethods` parameters as specified in [RFC 8657](https://datatracker.ietf.org/doc/html/rfc8657). |
 | 2027-03-15 | [4.2.2.1.2](#42212-caa-parameters) | If the CA does not identify the Subscriber account via an ACME Account URL as described in [RFC 8555](https://datatracker.ietf.org/doc/html/rfc8555), the CA MUST define the supported format of the `accounturi` in Section 4.2 of their CP and/or CPS, and SHOULD comply with the `acct` URI scheme defined in [RFC 7565](https://datatracker.ietf.org/doc/html/rfc7565) |
 | 2027-09-15 | [3.2.2.4.22](#322422-dns-txt-record-with-persistent-value) and [3.2.2.5.8](#32258-dns-txt-record-with-persistent-value-in-the-reverse-namespace) | For Methods 3.2.2.4.22 and 3.2.2.5.8, CAs MUST match Persistent DCV TXT Record parameter keys using ASCII case-insensitive comparison. |
-| 2027-09-15 | [4.2.1](#421-performing-identification-and-authentication-functions) | Maximum validation data reuse period for Method 3.2.2.5.8 is 10 days. |
+| 2027-09-15 | [4.2.1](#421-performing-identification-and-authentication-functions) | For Methods 3.2.2.4.22 and 3.2.2.5.8, the maximum validation data reuse period is 10 days, or until the `persistUntil` time in the record relied upon by the Primary Network Perspective, if earlier. |
 | 2028-03-15 | [3.2.2.4](#3224-validation-of-domain-authorization-or-control) and [3.2.2.5](#3225-authentication-for-an-ip-address) | CAs MUST NOT rely on Methods 3.2.2.4.4, 3.2.2.4.13, and 3.2.2.4.14 to issue Subscriber Certificates. |
 | 2029-03-15 | [4.2.1](#421-performing-identification-and-authentication-functions) | Domain Name and IP Address validation maximum data reuse period is 10 days. |
 | 2029-03-15 | [6.3.2](#632-certificate-operational-periods-and-key-pair-usage-periods) | Maximum validity period of Subscriber Certificates is 47 days. |
@@ -1047,7 +1047,7 @@ Table: Examples of how the `persistUntil` parameter affects validation
 |----------------------------|------------------|--------------------------|----------------|
 | 2025-06-15T12:00:00Z | 2026-01-01T00:00:00Z (1767225600) | Yes | Validation time is before persistUntil timestamp, so record is usable |
 | 2025-06-15T12:00:00Z | 2025-01-01T00:00:00Z (1735689600) | No | Validation time is after persistUntil timestamp, so record is not usable |
-| 2025-06-15T12:00:00Z | (not present) | Yes | No persistUntil parameter present, so no time restriction applies |
+| 2025-06-15T12:00:00Z | (not present) | Yes | No persistUntil parameter present, so no persistUntil restriction applies |
 
 CAs performing validations using this method MUST implement Multi-Perspective Issuance Corroboration as specified in [Section 3.2.2.9](#3229-multi-perspective-issuance-corroboration). To count as corroborating, a Network Perspective MUST observe a Persistent DCV TXT Record that demonstrates the Applicant's control over the domain and contains the same `accounturi` parameter as the Primary Network Perspective.
 
@@ -1055,7 +1055,7 @@ CAs performing validations using this method MUST implement Multi-Perspective Is
 
 Confirming the Applicant's control over the ADN by performing the procedure documented for a "dns-persist-01" challenge in draft-ietf-acme-dns-persist-04.
 
-A validation completed using this method MUST use the ADN as the Validation Domain Name defined in draft-ietf-acme-dns-persist-04, Section 2, and the CA MUST query the Persistent DCV TXT Record at `_validation-persist.[ADN]`.
+For a validation completed using this method, the ADN MUST equal the Record Domain (`R`) determined in accordance with draft-ietf-acme-dns-persist-04, Sections 2, 4.2, and 6 (without independent CA-side pruning); if `R` cannot be obtained as the ADN under [Section 3.2.2.4](#3224-validation-of-domain-authorization-or-control), the CA MUST NOT rely on this method. The CA MUST query the Persistent DCV TXT Record at the Validation Domain Name `_validation-persist.[ADN]`.
 
 The CA MUST NOT rely on a validation completed using this method for a Wildcard Domain Name or for an applied-for FQDN that is not equal to the ADN, unless the Persistent DCV TXT Record relied upon contains a `policy` parameter with the value `wildcard` as specified in draft-ietf-acme-dns-persist-04, Sections 4.1, 4.2, 5, and 6.
 
@@ -1362,11 +1362,12 @@ For validations completed using the following methods, the maximum data reuse pe
 
 Table: Method-specific Domain Name and IP Address validation data reuse periods
 
-| **Validation method** | **Effective** | **Maximum data reuse period** |
+| **Validation method** | **Certificate issued on or after** | **Maximum data reuse period** |
 | --         | --         | --       |
 | [3.2.2.4.22](#322422-dns-txt-record-with-persistent-value) | | 10 days |
+| [3.2.2.4.22](#322422-dns-txt-record-with-persistent-value) | 2027-09-15 | 10 days, or until the `persistUntil` time in the record relied upon by the Primary Network Perspective, if earlier |
 | [3.2.2.4.23](#322423-dns-txt-record-with-persistent-value---acme) | | 8 hours, or until the `persistUntil` time in the record relied upon by the Primary Network Perspective (draft-ietf-acme-dns-persist-04, Section 4.1), if earlier |
-| [3.2.2.5.8](#32258-dns-txt-record-with-persistent-value-in-the-reverse-namespace) | 2027-09-15 | 10 days |
+| [3.2.2.5.8](#32258-dns-txt-record-with-persistent-value-in-the-reverse-namespace) | 2027-09-15 | 10 days, or until the `persistUntil` time in the record relied upon by the Primary Network Perspective, if earlier |
 | [3.2.2.5.9](#32259-dns-txt-record-with-persistent-value-in-the-reverse-namespace---acme) | | 8 hours, or until the `persistUntil` time in the record relied upon by the Primary Network Perspective (draft-ietf-acme-dns-persist-04, Section 4.1 as applied by Section 7.2), if earlier |
 
 In no case may a prior validation be reused if any data or document used in the prior validation was obtained more than the maximum time permitted for reuse of the data or document prior to issuing the Certificate.
