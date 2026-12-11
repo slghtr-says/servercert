@@ -1055,7 +1055,7 @@ CAs performing validations using this method MUST implement Multi-Perspective Is
 
 Confirming the Applicant's control over the ADN by performing the procedure documented for a "dns-persist-01" challenge in draft-ietf-acme-dns-persist-04.
 
-For a validation completed using this method, the ADN MUST equal the Record Domain (`R`) determined in accordance with draft-ietf-acme-dns-persist-04, Sections 2, 4.2, and 6 (without independent CA-side pruning); if `R` cannot be obtained as the ADN under [Section 3.2.2.4](#3224-validation-of-domain-authorization-or-control), the CA MUST NOT rely on this method. The CA MUST query the Persistent DCV TXT Record at the Validation Domain Name `_validation-persist.[ADN]`.
+For a validation completed using this method, the ADN MUST equal the Record Domain (`R`) defined in draft-ietf-acme-dns-persist-04, Section 2. If the process in [Section 3.2.2.4](#3224-validation-of-domain-authorization-or-control) cannot produce that Record Domain as the ADN, the CA MUST NOT rely on this method. The CA MUST query the Persistent DCV TXT Record at the Validation Domain Name `_validation-persist.[ADN]`.
 
 The CA MUST NOT rely on a validation completed using this method for a Wildcard Domain Name or for an applied-for FQDN that is not equal to the ADN, unless the Persistent DCV TXT Record relied upon contains a `policy` parameter with the value `wildcard` as specified in draft-ietf-acme-dns-persist-04, Sections 4.1, 4.2, 5, and 6.
 
